@@ -67,7 +67,8 @@ librsvg2-common
 gvfs
 gvfs-backends
 udisks2
-policykit-1-gnome
+polkitd
+pkexec
 
 # --- Sieć i dźwięk ---
 network-manager
@@ -94,7 +95,6 @@ curl
 wget
 git
 htop
-neofetch
 nano
 vim-tiny
 bash-completion
