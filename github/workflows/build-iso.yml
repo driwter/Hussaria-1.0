@@ -1,0 +1,52 @@
+name: Zbuduj ISO Hussarii
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Zwolnij miejsce na dysku
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache
+          df -h /
+
+      - name: Zbuduj ISO w kontenerze Debian 13
+        run: |
+          chmod +x build-hussaria.sh
+          docker run --rm --privileged \
+            -v "$PWD":/work -w /work \
+            debian:trixie bash -c '
+              set -e
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build debootstrap squashfs-tools xorriso \
+                isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin \
+                mtools dosfstools ca-certificates git
+              ./build-hussaria.sh /work/out
+            '
+
+      - name: Wyślij ISO jako artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: hussaria-iso
+          path: |
+            out/hussaria-*.iso
+            out/hussaria-*.iso.sha256
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Wyślij log budowania
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: out/build.log
+          if-no-files-found: ignore
